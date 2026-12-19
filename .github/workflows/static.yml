@@ -18,9 +18,6 @@ jobs:
 
       - run: yarn install --frozen-lockfile
 
-      # Les routes API serveur sont inutiles en statique (nginx fait le relais)
-      - run: rm -rf app/api
-
       - run: yarn export
         env:
           NODE_OPTIONS: --max-old-space-size=6144
