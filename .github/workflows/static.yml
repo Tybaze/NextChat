@@ -4,18 +4,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # Code récupéré depuis le dépôt officiel (le fork n'a pas les tags)
+      # v2.15.8 = dernière version sans MCP, compatible avec l'export statique
       - uses: actions/checkout@v4
+        with:
+          repository: ChatGPTNextWeb/NextChat
+          ref: v2.15.8
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: yarn
+
       - run: yarn install --frozen-lockfile
+
       # Les routes API serveur sont inutiles en statique (nginx fait le relais)
       - run: rm -rf app/api
+
       - run: yarn export
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+
+      # Vérifie que les fichiers ont bien été générés
       - run: ls -la out/ | head
+
       - uses: actions/upload-artifact@v4
         with:
           name: nextchat-static
