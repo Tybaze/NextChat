@@ -4,11 +4,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # Code récupéré depuis le dépôt officiel (le fork n'a pas les tags)
-      # v2.15.8 = dernière version sans MCP, compatible avec l'export statique
+      # v2.15.8 = last version without MCP, static export compatible
       - uses: actions/checkout@v4
         with:
-          repository: ChatGPTNextWeb/NextChat
+          repository: Tybaze/NextChat
           ref: v2.15.8
 
       - uses: actions/setup-node@v4
