@@ -252,25 +252,62 @@ export function getMessageImages(message: RequestMessage): string[] {
 }
 
 export function isVisionModel(model: string) {
-  // Note: This is a better way using the TypeScript feature instead of `&&` or `||` (ts v5.5.0-dev.20240314 I've been using)
+  const m = model.toLowerCase();
 
-  const excludeKeywords = ["claude-3-5-haiku-20241022"];
+  // Modèles qui ne gèrent PAS l'image en entrée
+  const excludeKeywords = [
+    "claude-3-5-haiku-20241022",
+    "embedding",
+    "gpt-image",
+    "-image",        // gemini-*-image, génération d'images
+    "nano-banana",
+    "codex",
+    "codestral",
+    "devstral",
+    "coder",
+    "-code",
+    "deepseek",
+    "sonar",
+    "whisper",
+    "tts",
+  ];
+
+  // Familles considérées comme multimodales
   const visionKeywords = [
     "vision",
-    "claude-3",
-    "gemini-1.5-pro",
-    "gemini-1.5-flash",
+    "multimodal",
+    "claude",    // toute la famille Claude (haiku, sonnet, opus, fable...)
+    "gemini",    // tous les Gemini
     "gpt-4o",
-    "gpt-4o-mini",
+    "gpt-4.",    // gpt-4.1, gpt-4.5...
+    "gpt-5",
+    "gpt-6",
+    "gpt-7",
+    "gpt-8",
+    "gpt-9",
+    "mistral",
+    "pixtral",
+    "grok",
+    "llama-4",
+    "kimi",
+    "qwen",
+    "glm",
+    "minimax",
+    "muse-spark",
+    "mammouth-recommended",
+    "llava",
+    "-vl",
   ];
-  const isGpt4Turbo =
-    model.includes("gpt-4-turbo") && !model.includes("preview");
+
+  const isGpt4Turbo = m.includes("gpt-4-turbo") && !m.includes("preview");
+  const isOSeries = /(^|[^a-z])o[1-9](-|$)/.test(m);
 
   return (
-    !excludeKeywords.some((keyword) => model.includes(keyword)) &&
-    (visionKeywords.some((keyword) => model.includes(keyword)) ||
+    !excludeKeywords.some((keyword) => m.includes(keyword)) &&
+    (visionKeywords.some((keyword) => m.includes(keyword)) ||
       isGpt4Turbo ||
-      isDalle3(model))
+      isOSeries ||
+      isDalle3(m))
   );
 }
 
